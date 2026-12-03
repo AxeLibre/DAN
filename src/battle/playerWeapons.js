@@ -83,8 +83,10 @@ export function initPlayerWeapons(ctx) {
         let best = null;
         let bestAngle = THREE.MathUtils.degToRad(maxAngleDeg);
         const v = new THREE.Vector3();
-        for (const e of enemies) {
-            if (!e || !e.visible || e.userData.dead || !battle.xwingActive(e)) continue;
+        // pendant une mission (astéroïdes, Slave I…) : on vise ses cibles
+        const mission = ctx.missionTargets && ctx.missionTargets.active();
+        for (const e of mission ? ctx.missionTargets.lockCandidates() : enemies) {
+            if (!e || !e.visible || e.dead || e.userData.dead || (!mission && !battle.xwingActive(e))) continue;
             v.subVectors(e.position, origin);
             const d = v.length();
             if (d > maxDist || d < 1) continue;
@@ -201,7 +203,7 @@ export function initPlayerWeapons(ctx) {
     function updateTieGuns(dt) {
         tieGunCooldown -= dt;
         tieLock = null;
-        if (state.isInsideShip) return;
+        if (state.isInsideShip || state.cinematic) return;
 
         const camPos = camera.getWorldPosition(new THREE.Vector3());
         const fwd = camera.getWorldDirection(new THREE.Vector3());
